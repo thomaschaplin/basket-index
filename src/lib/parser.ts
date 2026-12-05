@@ -66,6 +66,9 @@ export function familyKey(name: string): string {
 
 const gbp = (p: number) => `£${(p / 100).toFixed(2)}`;
 
+/** Name given to till lines that print no product name. Different products, so never one price series. */
+export const UNNAMED = 'Unnamed item';
+
 export const RETAILER_NAME: Record<Retailer, string> = { tesco: 'Tesco', sainsburys: "Sainsbury's" };
 
 /** Sainsbury's e-receipts open with "Your receipt for order:"; Tesco's with "Order ID:". */
@@ -118,7 +121,7 @@ export function parseTescoText(raw: string): Receipt {
   const re = /(?<![\w.,£])(\d{1,3}(?:\.\d{1,3})?)\s+(?:(.*?)\s+)??£([\d,]+\.\d{2})\s+(?:£([\d,]+\.\d{2})|-)\s+£([\d,]+\.\d{2})/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(body))) {
-    const name = (m[2] ?? '').replace(/\s+/g, ' ').trim() || 'Unnamed item';
+    const name = (m[2] ?? '').replace(/\s+/g, ' ').trim() || UNNAMED;
     if (/^free sample\b/i.test(name)) continue; // £0.00 promotional extras aren't part of the shop
     // Fuel: priced like loose produce, one line with the unit price per litre. Tesco truncates the litres column, so ignore it.
     const byVolume = !Number.isInteger(+m[1]) || /\b(diesel|unleaded|petrol)\b/i.test(name);
@@ -261,7 +264,7 @@ export function parseSainsburysOrder(order: SainsburysOrder): Receipt {
     warnings: [],
   };
   for (const line of order.order_items ?? []) {
-    const name = (line.product?.name ?? '').replace(/\s+/g, ' ').trim() || 'Unnamed item';
+    const name = (line.product?.name ?? '').replace(/\s+/g, ' ').trim() || UNNAMED;
     const quantity = Number(line.quantity) || 1;
     const lineTotal = pounds(line.sub_total);
     // Nectar Prices and offers on this line. Order-level vouchers are separate (vouchers_savings).

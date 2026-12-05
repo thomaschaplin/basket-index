@@ -85,6 +85,18 @@ describe('analyse', () => {
     ]);
   });
 
+  it('never treats nameless till lines as one product with a price history', () => {
+    const store = (id: string, date: string, price: string) =>
+      parseReceiptText(`Order ID: ${id} Purchase date: ${date} Total cost 1 ${price} - ${price} Payment summary Total: ${price} Clubcard points earned: 0`);
+    const m = analyse([store('S-1', '5/1/2026', '£0.25'), store('S-2', '2/2/2026', '£0.50'), store('S-3', '2/3/2026', '£1.40')]);
+    expect(m.products.map((p) => p.name)).toEqual(['Unnamed item']); // still counted in spend
+    expect(m.overview.spend).toBe(215);
+    expect(m.priceChanges).toEqual([]);
+    expect(m.inflation.products).toBe(0);
+    expect(m.staples).toEqual([]);
+    expect(m.insights.some((i) => i.title.includes('Unnamed item'))).toBe(false);
+  });
+
   it("keeps Tesco and Sainsbury's prices apart and counts Sainsbury's order-level savings and Nectar points", () => {
     const tesco = (id: string, date: string, price: string) =>
       parseReceiptText(
