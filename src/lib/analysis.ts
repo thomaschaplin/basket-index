@@ -1,5 +1,6 @@
 // Turns parsed receipts into cost-of-living insights. All money in pence.
 import { type Category, type CategoryOverrides, categorise } from './categories';
+import { UNNAMED } from './parser';
 import type { PackSize, Receipt, ReceiptItem, Retailer } from './types';
 
 export interface Purchase extends ReceiptItem {
@@ -259,7 +260,8 @@ export function analyse(input: Receipt[], overrides: CategoryOverrides = {}) {
 
   const priceChanges: PriceChange[] = [];
   history.forEach((h) => {
-    if (h.points.length < 2) return;
+    // Nameless till lines are different products under one name, so they have no price history to compare.
+    if (h.points.length < 2 || h.name === UNNAMED) return;
     const first = h.points[0];
     const last = h.points[h.points.length - 1];
     const shelves = h.points.map((x) => x.shelf);
@@ -365,6 +367,7 @@ export function analyse(input: Receipt[], overrides: CategoryOverrides = {}) {
   // top-up shops (or fuel stops) push everyday items below the bar.
   const stapleMonths = new Set(rs.map((r) => month(r.date!))).size;
   const staples = products
+    .filter((s) => s.name !== UNNAMED)
     .map((s) => ({ ...s, months: new Set(s.points.map((x) => month(x.date))).size, offers: s.points.filter((x) => x.onOffer).length }))
     .filter((s) => s.months >= Math.max(2, Math.ceil(stapleMonths / 2)))
     .sort((a, b) => b.orders - a.orders || b.spend - a.spend);
