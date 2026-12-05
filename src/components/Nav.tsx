@@ -4,6 +4,7 @@ import { GitHubIcon, REPO_URL } from './ui';
 
 const LINKS = [
   ['overview', 'Overview'],
+  ['card', 'Share'],
   ['prices', 'Prices'],
   ['packs', 'Pack sizes'],
   ['staples', 'Staples'],
