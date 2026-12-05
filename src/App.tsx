@@ -9,6 +9,7 @@ import { Nav } from './components/Nav';
 import { PackSizes, PriceMovers } from './components/Prices';
 import { ProductExplorer, ProductModal, Staples, TopLists } from './components/Products';
 import { ReceiptChecks, Receipts } from './components/Receipts';
+import { ShareCard } from './components/ShareCard';
 import { Categories, Insights, SpendChart } from './components/Spending';
 import { Toast, type ToastMsg } from './components/Toast';
 import { GitHubIcon, REPO_URL } from './components/ui';
@@ -87,7 +88,7 @@ export default function App() {
                 </div>
                 <Headline a={a} c={c} />
               </div>
-              <Dashboard a={a} c={c} onOpen={setProductKey} />
+              <Dashboard a={a} c={c} sample={source === 'sample'} onOpen={setProductKey} />
             </motion.div>
           ) : (
             <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -20 }}>
@@ -132,9 +133,10 @@ export default function App() {
 }
 
 /** Everything below the headline. Memoised so opening a product or showing a toast doesn't re-render every section. */
-const Dashboard = memo(function Dashboard({ a, c, onOpen }: { a: Analysis; c: ChartColours; onOpen: (key: string) => void }) {
+const Dashboard = memo(function Dashboard({ a, c, sample, onOpen }: { a: Analysis; c: ChartColours; sample: boolean; onOpen: (key: string) => void }) {
   return (
     <>
+      <ShareCard a={a} sample={sample} />
       <Insights a={a} />
       <section id="spend" className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
         <SpendChart a={a} c={c} />
